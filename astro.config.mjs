@@ -27,8 +27,7 @@ export default defineConfig({
 				{
 					label: 'Guides',
 					items: [
-						// Each item here is one entry in the navigation menu.
-						{ label: '开始使用', slug: 'guides/get-started' },
+						{ autogenerate: {directory: 'guides' } }
 					],
 				},
 				{
@@ -42,9 +41,11 @@ export default defineConfig({
 					items: [{ autogenerate: { directory: 'reference' } }],
 				},
 			],
-			defaultLocale: 'root',
+			defaultLocale: 'zh-cn',
+			// 根 404 由 src/pages/404.astro 提供，禁用 Starlight 内置 /404 路由避免冲突
+			disable404Route: true,
 			locales: {
-				root: {
+				"zh-cn": {
 					label: '简体中文',
 					lang: 'zh-CN',	
 				},

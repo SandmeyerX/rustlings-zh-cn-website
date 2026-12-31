@@ -19,6 +19,7 @@
   - 练习文件与答案文件的路径标题。
 - 代码块行号显示与全屏查看。
 - 练习与《Rust 程序设计语言》章节对应表。
+- 简体中文与英文双语支持，根路径按浏览器语言跳转。
 - 基于 GitHub Actions 的自动构建与 FTPS 增量部署。
 
 ## 技术栈
@@ -37,10 +38,12 @@
 ├─ src/                      # 站点源码
 │  ├─ assets/                # 图片资源
 │  ├─ content/docs/          # Starlight 文档
-│  │  ├─ index.mdx           # 首页
-│  │  ├─ guides/             # 使用指南
-│  │  ├─ reference/          # 参考
-│  │  └─ exercises/          # 练习页面（自动生成）
+│  │  ├─ zh-cn/              # 简体中文内容
+│  │  │  ├─ guides/          # 使用指南
+│  │  │  ├─ reference/       # 参考
+│  │  │  └─ exercises/       # 练习页面（自动生成）
+│  │  └─ en/                 # 英文内容
+│  │     └─ exercises/       # 练习页面（自动生成）
 │  └─ content.config.ts
 ├─ src-builder/              # Rust 练习页面生成器
 │  ├─ main.rs          
@@ -61,7 +64,7 @@
 
 - Node.js 22 或更高版本
 - Rust stable，推荐 edition 2024，Rust 1.85+
-- 克隆 [rustlings-zh-cn](https://github.com/SandmeyerX/rustlings-zh-cn) 到本地，建议与本仓库放在同一父目录下
+- 克隆 [rustlings-zh-cn](https://github.com/SandmeyerX/rustlings-zh-cn)（中文练习源）和 [rustlings](https://github.com/rust-lang/rustlings)（英文原版练习源）到本地，建议与本仓库放在同一父目录下
 
 ```bash
 git clone https://github.com/SandmeyerX/rustlings-zh-cn-website.git --depth 1
@@ -72,6 +75,7 @@ git clone https://github.com/SandmeyerX/rustlings-zh-cn-website.git --depth 1
 ```text
 parent/
 ├─ rustlings-zh-cn/
+├─ rustlings/
 └─ rustlings-zh-cn-website/
 ```
 
@@ -84,29 +88,33 @@ npm ci
 
 ### 生成练习页面
 
-生成器默认从 `../rustlings-zh-cn/` 读取练习文件，构建结果默认输出到 `build/`。支持通过环境变量配置：
+生成器默认从 `../rustlings-zh-cn/` 和 `../rustlings/` 读取练习文件，一次运行同时生成中文与英文页面，输出到 `src/content/docs/<locale>/exercises/`。日常使用推荐：
+
+```bash
+npm run gen
+```
+
+需要自定义源仓库位置时，支持通过环境变量配置：
 
 #### 环境变量
 
-| 变量            | 默认值                | 说明                                                         |
-| --------------- | --------------------- | ------------------------------------------------------------ |
-| `RUSTLINGS_DIR` | `../rustlings-zh-cn/` | rustlings 仓库根目录，可写绝对路径或相对当前工作目录的路径   |
-| `BUILD_DIR`     | `build/`              | 生成的 MDX 输出目录；本地开发建议设为 `src/content/docs/exercises` |
+| 变量               | 默认值                | 说明                                                        |
+| ------------------ | --------------------- | ----------------------------------------------------------- |
+| `RUSTLINGS_DIR`   | `../rustlings-zh-cn/` | 中文 rustlings 仓库根目录，可写绝对路径或相对当前工作目录的路径 |
+| `EN_RUSTLINGS_DIR` | `../rustlings/`       | 英文 rustlings 仓库根目录                                   |
+| `BUILD_DIR`       | `src/content/docs/`   | Starlight 内容根目录；页面生成到 `<BUILD_DIR>/<locale>/exercises/` |
 
 **PowerShell：**
 
 ```powershell
 $env:RUSTLINGS_DIR = "D:\path\to\rustlings-zh-cn"
-$env:BUILD_DIR = "src/content/docs/exercises"
-cargo run
+cargo run --quiet --bin builder
 ```
 
 **macOS / Linux：**
 
 ```bash
-RUSTLINGS_DIR=/path/to/rustlings-zh-cn \
-BUILD_DIR=src/content/docs/exercises \
-cargo run
+RUSTLINGS_DIR=/path/to/rustlings-zh-cn cargo run --quiet --bin builder
 ```
 
 ### 启动开发服务器
@@ -137,15 +145,16 @@ cargo test
 
 | 想修改的内容 | 文件 |
 | --- | --- |
-| 首页 | `src/content/docs/index.mdx` |
-| 入门指南 | `src/content/docs/guides/get-started.mdx` |
-| 练习与 Rust Book 对应表 | `src/content/docs/reference/rust-book-map.mdx` |
-| 404 页面 | `src/content/docs/404.mdx` |
+| 首页 | `src/content/docs/zh-cn/index.mdx`、`src/content/docs/en/index.mdx` |
+| 入门指南 | `src/content/docs/zh-cn/guides/get-started.mdx`、`src/content/docs/en/guides/get-started.mdx` |
+| 练习与 Rust Book 对应表 | `src/content/docs/zh-cn/reference/rust-book-map.mdx`、`src/content/docs/en/reference/rust-book-map.mdx` |
+| 404 页面 | `src/content/docs/zh-cn/404.mdx`、`src/content/docs/en/404.mdx`、根路径 `src/pages/404.astro` |
+| 语言跳转页 | `src/pages/index.astro` |
 | 导航、侧边栏、语言 | `astro.config.mjs` |
 | 代码块相关插件配置等 | `ec.config.mjs` |
 | 练习页面的结构 | `src-builder/template.mdx`、`src-builder/ex_template.mdx` |
 
-目前暂不支持英文语言。
+练习页面由生成器自动产生（`npm run gen`），不提交到仓库；指南等手写内容需中英双份维护。英文练习内容始终来自 `rust-lang/rustlings`，修改英文练习应到上游仓库提 PR。
 
 ## 部署
 
@@ -168,4 +177,4 @@ gh workflow run deploy-infinityfree.yml -f dry_run=false
 | `FTP_HOST` | InfinityFree FTP 主机 |
 | `FTP_USERNAME` | FTP 用户名 |
 | `FTP_PASSWORD` | FTP 密码 |
-| `FTP_DIR` | 远端目录，必须以 `/` 结尾，例如 `/rustlings.freedev.app/htdocs/` |
+| `FTP_DIR` | 远端目录，必须以 `/` 结尾；主域名为 `/htdocs/`，附加域/子域为 `/<域名>/htdocs/` |

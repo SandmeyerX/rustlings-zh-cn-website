@@ -1,5 +1,4 @@
-use crate::RUSTLINGS_DIR;
-use anyhow::{Error, Result, bail};
+use anyhow::{Result, bail};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
@@ -18,26 +17,19 @@ pub struct Info {
     pub exercises: Vec<Exercise>,
 }
 
-impl TryFrom<RawInfo> for Info {
-    type Error = Error;
+impl Info {
+    /// 解析源仓库中的 info.toml；`source_dir` 为该 rustlings 仓库的根目录
+    pub fn parse_file<P: AsRef<Path>>(info_path: P, source_dir: &Path) -> Result<Self> {
+        let toml = std::fs::read_to_string(info_path)?;
+        let raw: RawInfo = toml::from_str(&toml)?;
 
-    fn try_from(value: RawInfo) -> Result<Self, Self::Error> {
-        let exercises = value
+        let exercises = raw
             .exercises
             .into_iter()
-            .map(Exercise::try_from)
+            .map(|raw_ex| Exercise::from_raw(raw_ex, source_dir))
             .collect::<Result<_, _>>()?;
 
         Ok(Self { exercises })
-    }
-}
-
-impl Info {
-    pub fn parse_file<P: AsRef<Path>>(path: P) -> Result<Self> {
-        let toml = std::fs::read_to_string(path)?;
-        let raw: RawInfo = toml::from_str(&toml)?;
-
-        raw.try_into()
     }
 }
 
@@ -116,17 +108,16 @@ pub struct Exercise {
     pub need_check: bool,
 }
 
-impl TryFrom<RawExercise> for Exercise {
-    type Error = Error;
-
-    fn try_from(value: RawExercise) -> Result<Self, Self::Error> {
+impl Exercise {
+    /// 从 info.toml 条目构造练习；`source_dir` 为该 rustlings 仓库的根目录
+    fn from_raw(value: RawExercise, source_dir: &Path) -> Result<Self> {
         let name = value.name.trim().to_string();
         if name.is_empty() {
             bail!("name shouldn't be empty!");
         }
 
-        let exercises_dir = RUSTLINGS_DIR.join(EXERCISES_DIR);
-        let solutions_dir = RUSTLINGS_DIR.join(SOLUTIONS_DIR);
+        let exercises_dir = source_dir.join(EXERCISES_DIR);
+        let solutions_dir = source_dir.join(SOLUTIONS_DIR);
 
         let filename = Path::new(&name).with_added_extension("rs");
         let exercise_file = match value.dir.as_ref() {
@@ -169,6 +160,7 @@ impl TryFrom<RawExercise> for Exercise {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::RUSTLINGS_DIR;
 
     #[test]
     fn parse_raw_info() {
@@ -215,7 +207,7 @@ hint = """
             hint: Some("这是一个提示".into()),
             skip_check_unsolved: true,
         };
-        let ex = Exercise::try_from(raw).unwrap();
+        let ex = Exercise::from_raw(raw, &crate::RUSTLINGS_DIR).unwrap();
         assert_eq!(ex.group, "00_intro");
         assert_eq!(
             ex.readme_path,
