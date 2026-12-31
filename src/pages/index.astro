@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Rustlings</title>
+		<!--
+			语言检测跳转页：Astro i18n 路由不会给根页面加 locale 前缀，
+			此页直接挂在 `/`，按浏览器语言把访问者送往对应语言的站点。
+		-->
+		<script is:inline>
+			(function () {
+				var lang = (navigator.language || 'en').toLowerCase();
+				location.replace(lang.indexOf('zh') === 0 ? '/zh-cn/' : '/en/');
+			})();
+		</script>
+		<style>
+			body {
+				font-family: system-ui, sans-serif;
+				display: grid;
+				place-items: center;
+				min-height: 100vh;
+				margin: 0;
+			}
+			main {
+				text-align: center;
+			}
+			a {
+				margin: 0 0.5em;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<p>正在跳转… / Redirecting…</p>
+			<p>
+				<a href="/zh-cn/" hreflang="zh-CN">简体中文</a>
+				<a href="/en/" hreflang="en">English</a>
+			</p>
+		</main>
+	</body>
+</html>
