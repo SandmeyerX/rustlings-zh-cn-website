@@ -4,7 +4,17 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>404</title>
-		<!-- 根 404：极简导航页，locale 内 404（/zh-cn/404/、/en/404/）另有完整设计 -->
+		<!--
+			根 404 跳转页：按浏览器语言送往对应 locale 的 404 页
+			（/zh-cn/404/、/en/404/），保留 splash 完整设计。
+			机制与根路径 index.astro 一致；JS 禁用时回退到语言选择链接。
+		-->
+		<script is:inline>
+			(function () {
+				var lang = (navigator.language || 'en').toLowerCase();
+				location.replace(lang.indexOf('zh') === 0 ? '/zh-cn/404/' : '/en/404/');
+			})();
+		</script>
 		<style>
 			body {
 				font-family: system-ui, sans-serif;
@@ -25,9 +35,10 @@
 		<main>
 			<h1>404</h1>
 			<p>页面未找到 · Page not found</p>
+			<p>正在跳转… / Redirecting…</p>
 			<p>
-				<a href="/zh-cn/" hreflang="zh-CN">简体中文</a>
-				<a href="/en/" hreflang="en">English</a>
+				<a href="/zh-cn/404/" hreflang="zh-CN">简体中文</a>
+				<a href="/en/404/" hreflang="en">English</a>
 			</p>
 		</main>
 	</body>
