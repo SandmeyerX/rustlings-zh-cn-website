@@ -1,0 +1,3 @@
+[general]
+# 模板目录（相对 crate 根目录）
+dirs = ["src-builder"]

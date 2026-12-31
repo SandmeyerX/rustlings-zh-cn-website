@@ -1,28 +1,28 @@
-## %{{NAME}}%
+## {{ ex.name }}
 
-<Badge text="%{{TEST_LABEL}}%" variant="success" />
-<Badge text="%{{CHECK_LABEL}}%" variant="note" />
-<Badge text="%{{CLIPPY_LABEL}}%" variant="tip" />
+<Badge text="{{ test_label }}" variant="success" />
+<Badge text="{{ check_label }}" variant="note" />
+<Badge text="{{ clippy_label }}" variant="tip" />
 
 ---
 
 <Tabs>
-  <TabItem label="%{{TASK_LABEL}}%" icon="puzzle">
-```rust title="%{{EXERCISE_FILE_PATH}}%" "TODO"
-%{{CONTENT}}%
+  <TabItem label="{{ labels.task }}" icon="puzzle">
+```rust title="{{ exercise_file_path }}" "TODO"
+{{ ex.content }}
 
 ```
   </TabItem>
-  <TabItem label="%{{SOLUTION_LABEL}}%" icon="open-book">
-```rust title="%{{SOLUTION_FILE_PATH}}%"
-%{{SOLUTION}}%
+  <TabItem label="{{ labels.solution }}" icon="open-book">
+```rust title="{{ solution_file_path }}"
+{{ ex.solution }}
 
 ```
   </TabItem>
 </Tabs>
 
 <details>
-  <summary>%{{HINT_SUMMARY}}%</summary>
-%{{HINT}}%
+  <summary>{{ labels.hint_summary }}</summary>
+{{ hint }}
 
 </details>

@@ -1,6 +1,7 @@
 use crate::exercise::{Exercise, Info};
 use crate::{EN_RUSTLINGS_DIR, RUSTLINGS_DIR};
 use anyhow::{Context, Result, bail};
+use askama::Template;
 use itertools::Itertools;
 use std::{
     collections::HashSet,
@@ -18,8 +19,6 @@ static BUILD_DIR: LazyLock<PathBuf> = LazyLock::new(|| {
 });
 
 const INFO_FILE: &str = "info.toml";
-const EXERCISE_TEMPLATE: &str = "src-builder/ex_template.mdx";
-const TEMPLATE: &str = "src-builder/template.mdx";
 
 /// 生成页面上所有用户可见的字符串，每种语言一份
 #[derive(Debug, Clone, Copy)]
@@ -65,6 +64,30 @@ const EN_LABELS: Labels = Labels {
     hint_fallback: "No hint yet",
     hint_summary: "Stuck? Click to expand the hint",
 };
+
+/// 单个练习页模板（askama 编译期校验字段名，杜绝占位符笔误）
+#[derive(Template)]
+#[template(path = "ex_template.mdx", escape = "none")]
+struct ExerciseTemplate<'a> {
+    ex: &'a Exercise,
+    labels: &'a Labels,
+    /// 按练习标志选定的徽章文案
+    test_label: &'static str,
+    check_label: &'static str,
+    clippy_label: &'static str,
+    exercise_file_path: String,
+    solution_file_path: String,
+    hint: String,
+}
+
+/// 分组页模板
+#[derive(Template)]
+#[template(path = "template.mdx", escape = "none")]
+struct GroupPageTemplate<'a> {
+    title: &'a str,
+    readme: &'a str,
+    exercises: &'a str,
+}
 
 /// 一次运行生成中英双语练习页
 pub fn build_all() -> Result<()> {
@@ -180,63 +203,45 @@ fn clean_markdown(md: &str) -> String {
 }
 
 fn build_template(title: &str, readme: &str, exs_temp: &str) -> Result<String> {
-    let template = std::fs::read_to_string(TEMPLATE)
-        .with_context(|| format!("reading page template {TEMPLATE}"))?;
-    Ok(template
-        .replace("%{{TITLE}}%", title)
-        .replace("%{{DESCRIPTION}}%", title)
-        .replace("%{{README}}%", readme)
-        .replace("%{{EXERCISES}}%", exs_temp))
+    GroupPageTemplate {
+        title,
+        readme,
+        exercises: exs_temp,
+    }
+    .render()
+    .context("rendering page template")
 }
 
 fn build_exercise_template(ex: &Exercise, labels: &Labels, source_dir: &Path) -> Result<String> {
-    let template = std::fs::read_to_string(EXERCISE_TEMPLATE)
-        .with_context(|| format!("reading exercise template {EXERCISE_TEMPLATE}"))?;
     let hint = match ex.hint.as_deref() {
         Some(hint) => escape_mdx_text(hint),
         None => labels.hint_fallback.to_string(),
     };
 
-    Ok(template
-        .replace("%{{NAME}}%", &ex.name)
-        .replace("%{{TASK_LABEL}}%", labels.task)
-        .replace("%{{SOLUTION_LABEL}}%", labels.solution)
-        .replace("%{{HINT_SUMMARY}}%", labels.hint_summary)
-        .replace(
-            "%{{TEST_LABEL}}%",
-            if ex.need_test {
-                labels.test_required
-            } else {
-                labels.test_not_required
-            },
-        )
-        .replace(
-            "%{{CHECK_LABEL}}%",
-            if ex.need_check {
-                labels.check_required
-            } else {
-                labels.check_not_required
-            },
-        )
-        .replace(
-            "%{{CLIPPY_LABEL}}%",
-            if ex.strict_clippy {
-                labels.clippy_strict
-            } else {
-                labels.clippy_friendly
-            },
-        )
-        .replace("%{{CONTENT}}%", &ex.content)
-        .replace("%{{SOLUTION}}%", &ex.solution)
-        .replace("%{{HINT}}%", &hint)
-        .replace(
-            "%{{EXERCISE_FILE_PATH}}%",
-            &build_code_block_title(&ex.path, source_dir),
-        )
-        .replace(
-            "%{{SOLUTION_FILE_PATH}}%",
-            &build_code_block_title(&ex.solution_path, source_dir),
-        ))
+    ExerciseTemplate {
+        ex,
+        labels,
+        test_label: if ex.need_test {
+            labels.test_required
+        } else {
+            labels.test_not_required
+        },
+        check_label: if ex.need_check {
+            labels.check_required
+        } else {
+            labels.check_not_required
+        },
+        clippy_label: if ex.strict_clippy {
+            labels.clippy_strict
+        } else {
+            labels.clippy_friendly
+        },
+        exercise_file_path: build_code_block_title(&ex.path, source_dir),
+        solution_file_path: build_code_block_title(&ex.solution_path, source_dir),
+        hint,
+    }
+    .render()
+    .context("rendering exercise template")
 }
 
 /// 转义 MDX 会误解析为 JSX 的字符（`{` `}` `<`）
