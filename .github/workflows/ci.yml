@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: fmt + clippy + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout website
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy (pedantic)
+        run: cargo clippy --all-targets -- -W clippy::pedantic -D warnings
+
+      - name: Checkout rustlings source (zh-cn)
+        uses: actions/checkout@v4
+        with:
+          repository: SandmeyerX/rustlings-zh-cn
+          path: _deps/rustlings-zh-cn
+          fetch-depth: 1
+
+      - name: Checkout rustlings source (en)
+        uses: actions/checkout@v4
+        with:
+          repository: rust-lang/rustlings
+          path: _deps/rustlings
+          fetch-depth: 1
+
+      - name: Run tests
+        run: cargo test
+        env:
+          RUSTLINGS_DIR: ${{ github.workspace }}/_deps/rustlings-zh-cn
+          EN_RUSTLINGS_DIR: ${{ github.workspace }}/_deps/rustlings
