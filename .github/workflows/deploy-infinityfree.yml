@@ -31,6 +31,13 @@ jobs:
           path: _deps/rustlings-zh-cn
           fetch-depth: 1
 
+      - name: Checkout rustlings (English)
+        uses: actions/checkout@v4
+        with:
+          repository: rust-lang/rustlings
+          path: _deps/rustlings
+          fetch-depth: 1
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -49,7 +56,8 @@ jobs:
         run: cargo run --quiet --bin builder
         env:
           RUSTLINGS_DIR: ${{ github.workspace }}/_deps/rustlings-zh-cn
-          BUILD_DIR: ${{ github.workspace }}/src/content/docs/exercises
+          EN_RUSTLINGS_DIR: ${{ github.workspace }}/_deps/rustlings
+          BUILD_DIR: ${{ github.workspace }}/src/content/docs
 
       - name: Install dependencies
         run: npm ci
