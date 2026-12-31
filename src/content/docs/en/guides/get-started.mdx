@@ -3,6 +3,9 @@ title: Getting Started
 description: Get started with Rustlings
 ---
 
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import AutoPlatformTabs from '../../../../components/AutoPlatformTabs.astro';
+
 Welcome to Rustlings 😃
 This project contains some small exercises to help you get used to reading and writing idiomatic Rust code.
 It also covers how to read compiler messages and fix your code accordingly!
@@ -16,65 +19,78 @@ It contains code examples and exercises similar to Rustlings, and is suitable fo
 
 ## Getting Started Guide
 
-### Install Rust
+<Steps>
 
-Before installing Rustlings, you need to install the **latest stable version of Rust**.
-Visit [www.rust-lang.org/tools/install](https://www.rust-lang.org/tools/install) for more instructions on installing Rust.
-This will also install the package/project manager _Cargo_.
+1. **Install Rust**
 
-> 🐧 If you are on Linux, make sure `gcc` is installed (it is used as the linker).
->
-> Deb: `sudo apt install gcc`.
->
-> Dnf: `sudo dnf install gcc`.
+   Before installing Rustlings, you need to install the **latest stable version of Rust**.
+   Visit [www.rust-lang.org/tools/install](https://www.rust-lang.org/tools/install) for more instructions on installing Rust.
+   This will also install the package/project manager _Cargo_.
 
-> 🍎 If you are on macOS, make sure Xcode and its developer tools are installed by running `xcode-select --install`.
+   <Tabs>
+     <TabItem label="Windows" icon="seti:windows">
+       If you are on Windows, you usually don't need to do anything — just continue to the next step.
+     </TabItem>
+     <TabItem label="Linux" icon="linux">
+       If you are on Linux, make sure `gcc` is installed (it is used as the linker).
 
-### Install Rustlings
+       Deb: `sudo apt install gcc`.
+       Dnf: `sudo dnf install gcc`.
+     </TabItem>
+     <TabItem label="macOS" icon="apple">
+       If you are on macOS, make sure Xcode and its developer tools are installed by running `xcode-select --install`.
+     </TabItem>
+   </Tabs>
 
-The following command will download and compile Rustlings:
+2. **Install Rustlings**
 
-```bash
-cargo install rustlings
-```
+   The following command will download and compile Rustlings:
 
-<details>
-<summary><strong>If the installation fails…</strong> (<em>click to expand</em>)</summary>
+   ```bash
+   cargo install rustlings
+   ```
 
-- Make sure you have the latest version of Rust by running `rustup update`
-- Try adding the `--locked` flag: `cargo install rustlings --locked`
-- Otherwise, please [report an issue](https://github.com/rust-lang/rustlings/issues/new)
+   <details>
+   <summary><strong>If the installation fails…</strong> (<em>click to expand</em>)</summary>
 
-</details>
+   - Make sure you have the latest version of Rust by running `rustup update`
+   - Try adding the `--locked` flag: `cargo install rustlings --locked`
+   - Otherwise, please [report an issue](https://github.com/rust-lang/rustlings/issues/new)
 
-### Download the Exercises
+   </details>
 
-After installing Rustlings, run the following command to download the exercises locally:
+3. **Download the Exercises**
 
-```bash
-git clone https://github.com/rust-lang/rustlings.git --depth 1
-```
+   After installing Rustlings, run the following command to download the exercises locally:
 
-Or [click here to download the latest zip archive](https://github.com/rust-lang/rustlings/archive/refs/heads/main.zip)
+   ```bash
+   git clone https://github.com/rust-lang/rustlings.git --depth 1
+   ```
 
-### Start Practicing
+   Or [click here to download the latest zip archive](https://github.com/rust-lang/rustlings/archive/refs/heads/main.zip)
 
-Once the exercises are downloaded, run the following command in the root directory of the downloaded exercises:
+4. **Start Practicing**
 
-```bash
-rustlings
-```
+   Once the exercises are downloaded, run the following command in the root directory of the downloaded exercises:
 
-<details>
-<summary><strong>If you are told the command <code>rustlings</code> cannot be found…</strong> (<em>click to expand</em>)</summary>
+   ```bash
+   rustlings
+   ```
 
-You may be on Linux and have installed Rust through a package manager.
-Cargo installs the binary into the `~/.cargo/bin` directory.
-Unfortunately, package managers usually do not add `~/.cargo/bin` to your `PATH` environment variable.
+   <details>
+   <summary><strong>If you are told the command <code>rustlings</code> cannot be found…</strong> (<em>click to expand</em>)</summary>
 
-The solution is…
+   You may be on Linux and have installed Rust through a package manager.
+   Cargo installs the binary into the `~/.cargo/bin` directory.
+   Unfortunately, package managers usually do not add `~/.cargo/bin` to your `PATH` environment variable.
 
-- Manually add `~/.cargo/bin` to your `PATH`
-- Or uninstall Rust from your package manager and install it the official `rustup` way instead: https://www.rust-lang.org/tools/install
+   The solution is…
 
-</details>
+   - Manually add `~/.cargo/bin` to your `PATH`
+   - Or uninstall Rust from your package manager and install it the official `rustup` way instead: https://www.rust-lang.org/tools/install
+
+   </details>
+
+</Steps>
+
+<AutoPlatformTabs />

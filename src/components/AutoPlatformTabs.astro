@@ -1,0 +1,48 @@
+---
+/**
+ * 根据访问者的操作系统，自动选中页面中与之匹配的标签
+ * （标签文字需为 Windows / macOS / Linux 之一）。
+ *
+ * 切换方式沿用 Starlight Tabs 自带同步标签恢复脚本的做法：
+ * 直接修改 aria-selected / hidden 属性，
+ * 避免触发 focus() 与页面滚动等副作用。
+ */
+---
+
+<script is:inline>
+	(() => {
+		const getPlatformLabel = () => {
+			const source = navigator.userAgentData?.platform || navigator.userAgent;
+			// 移动端不适用桌面 Linux 的说明，不做自动选择
+			if (/Android|iPad|iPhone/i.test(source)) return null;
+			if (/Win/i.test(source)) return 'Windows';
+			if (/Mac/i.test(source)) return 'macOS';
+			if (/Linux/i.test(source)) return 'Linux';
+			return null;
+		};
+
+		const autoSelect = () => {
+			const label = getPlatformLabel();
+			if (!label) return;
+			document.querySelectorAll('starlight-tabs').forEach((tabs) => {
+				const tabList = Array.from(tabs.querySelectorAll('[role="tab"]'));
+				const index = tabList.findIndex((tab) => tab.textContent?.trim() === label);
+				// 未匹配，或已是第一项（默认选中项），无需处理
+				if (index < 1) return;
+				const panelList = Array.from(tabs.querySelectorAll(':scope > [role="tabpanel"]'));
+				tabList[0]?.setAttribute('aria-selected', 'false');
+				tabList[0]?.setAttribute('tabindex', '-1');
+				panelList[0]?.setAttribute('hidden', 'true');
+				tabList[index].removeAttribute('tabindex');
+				tabList[index].setAttribute('aria-selected', 'true');
+				panelList[index]?.removeAttribute('hidden');
+			});
+		};
+
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', autoSelect);
+		} else {
+			autoSelect();
+		}
+	})();
+</script>

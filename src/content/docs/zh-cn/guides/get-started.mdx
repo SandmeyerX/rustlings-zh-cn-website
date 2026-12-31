@@ -3,6 +3,9 @@ title: 开始使用
 description: 开始使用 Rustlings
 ---
 
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import AutoPlatformTabs from '../../../../components/AutoPlatformTabs.astro';
+
 欢迎使用 Rustlings 练习题简体中文版 😃
 这个项目包含一些小练习，来帮助你习惯阅读和编写惯用的 Rust 代码。
 也包括如何阅读编译器提示并据此修改代码！
@@ -16,66 +19,78 @@ description: 开始使用 Rustlings
 
 ## 入门指南
 
-### 安装 Rust
+<Steps>
 
-在安装 Rustlings 之前，需要安装 **最新版本的 Rust**。
-访问 [www.rust-lang.org/tools/install](https://www.rust-lang.org/tools/install) 以获取安装 Rust 的更多说明。
-这同时将安装 Rust 的包/项目管理器 _Cargo_。
+1. **安装 Rust**
 
-> 🐧 如果使用 Linux，请确保已安装 `gcc`（用于链接器）。
->
-> Deb：`sudo apt install gcc`。
-> Dnf：`sudo dnf install gcc`。
+   在安装 Rustlings 之前，需要安装 **最新版本的 Rust**。
+   访问 [www.rust-lang.org/tools/install](https://www.rust-lang.org/tools/install) 以获取安装 Rust 的更多说明。
+   这同时将安装 Rust 的包/项目管理器 _Cargo_。
 
-> 🍎 如果使用 macOS，请通过运行 `xcode-select --install` 确保已安装 Xcode 及其开发工具。
+   <Tabs>
+     <TabItem label="Windows" icon="seti:windows">
+       如果使用 Windows，通常不需要做什么，继续下一步即可。
+     </TabItem>
+     <TabItem label="Linux" icon="linux">
+       如果使用 Linux，请确保已安装 `gcc`（用于链接器）。
 
-### 安装 Rustlings
+       Deb：`sudo apt install gcc`。
+       Dnf：`sudo dnf install gcc`。
+     </TabItem>
+     <TabItem label="macOS" icon="apple">
+       如果使用 macOS，请通过运行 `xcode-select --install` 确保已安装 Xcode 及其开发工具。
+     </TabItem>
+   </Tabs>
 
-以下命令将下载并编译 Rustlings：
+2. **安装 Rustlings**
 
-```bash
-cargo install rustlings
-```
+   以下命令将下载并编译 Rustlings：
 
-<details>
-<summary><strong>如果安装失败…</strong>（<em>点击展开</em>）</summary>
+   ```bash
+   cargo install rustlings
+   ```
 
+   <details>
+   <summary><strong>如果安装失败…</strong>（<em>点击展开</em>）</summary>
 
-- 通过运行 `rustup update` 确保您拥有最新的 Rust 版本
-- 尝试添加 `--locked` 标志：`cargo install rustlings --locked`
-- 否则，请 [报告问题](https://github.com/rust-lang/rustlings/issues/new)
+   - 通过运行 `rustup update` 确保您拥有最新的 Rust 版本
+   - 尝试添加 `--locked` 标志：`cargo install rustlings --locked`
+   - 否则，请 [报告问题](https://github.com/rust-lang/rustlings/issues/new)
 
-</details>
+   </details>
 
-### 下载练习题
+3. **下载练习题**
 
-安装 Rustlings 后，运行以下命令将简体中文版练习题下载到本地：
+   安装 Rustlings 后，运行以下命令将简体中文版练习题下载到本地：
 
-```bash
-git clone https://github.com/SandmeyerX/rustlings-zh-cn.git --depth 1
-```
+   ```bash
+   git clone https://github.com/SandmeyerX/rustlings-zh-cn.git --depth 1
+   ```
 
-或者[点击这里下载最新版压缩包](https://github.com/SandmeyerX/rustlings-zh-cn/archive/refs/heads/main.zip)
+   或者[点击这里下载最新版压缩包](https://github.com/SandmeyerX/rustlings-zh-cn/archive/refs/heads/main.zip)
 
-### 开始练习
+4. **开始练习**
 
-练习题下载完成后，在解压后的练习题根目录下运行以下命令:
+   练习题下载完成后，在解压后的练习题根目录下运行以下命令：
 
-```bash
-rustlings
-```
+   ```bash
+   rustlings
+   ```
 
-<details>
-<summary><strong>如果提示找不到命令<code>rustlings</code>（command cannot be found）…</strong>（<em>点击展开</em>）</summary>
+   <details>
+   <summary><strong>如果提示找不到命令<code>rustlings</code>（command cannot be found）…</strong>（<em>点击展开</em>）</summary>
 
+   可能使用的是 Linux 并通过包管理器安装了 Rust。
+   Cargo 将二进制文件安装到 `~/.cargo/bin` 目录。
+   遗憾的是，包管理器通常不会将 `~/.cargo/bin` 添加到您的 `PATH` 环境变量中。
 
-可能使用的是 Linux 并通过包管理器安装了 Rust。
-Cargo 将二进制文件安装到 `~/.cargo/bin` 目录。
-遗憾的是，包管理器通常不会将 `~/.cargo/bin` 添加到您的 `PATH` 环境变量中。
+   解决方案是…
 
-解决方案是…
+   - 手动将 `~/.cargo/bin` 添加到 `PATH`
+   - 或者从包管理器中卸载 Rust，并使用官方的 `rustup` 方式安装：https://www.rust-lang.org/tools/install
 
-- 手动将 `~/.cargo/bin` 添加到 `PATH`
-- 或者从包管理器中卸载 Rust，并使用官方的 `rustup` 方式安装：https://www.rust-lang.org/tools/install
+   </details>
 
-</details>
+</Steps>
+
+<AutoPlatformTabs />
