@@ -200,7 +200,7 @@ hint = """
         assert!(e0.skip_check_unsolved);
 
         let e1 = &info.exercises[1];
-        assert!(e1.strict_clippy == false);
+        assert!(!e1.strict_clippy);
 
         assert!(e0.hint.as_ref().unwrap().starts_with("在终端键入"));
     }
@@ -221,8 +221,8 @@ hint = """
             ex.readme_path,
             Some(RUSTLINGS_DIR.join("exercises/00_intro/README.md"))
         );
-        assert!(!ex.content.is_empty());
-        assert!(!ex.solution.is_empty());
+        assert_ne!(ex.content, "");
+        assert_ne!(ex.solution, "");
         assert!(!ex.need_test);
         assert!(!ex.need_check);
         assert!(!ex.strict_clippy);
