@@ -1,23 +1,23 @@
 mod builder;
 mod exercise;
 use anyhow::Result;
-use builder::build;
-use exercise::Info;
 use std::path::PathBuf;
 use std::sync::LazyLock;
 
+/// 中文 rustlings 仓库根目录
 pub static RUSTLINGS_DIR: LazyLock<PathBuf> = LazyLock::new(|| {
     std::env::var_os("RUSTLINGS_DIR")
         .unwrap_or("../rustlings-zh-cn/".into())
         .into()
 });
-const INFO_FILE: &str = "info.toml";
+
+/// 英文原版 rustlings 仓库根目录
+pub static EN_RUSTLINGS_DIR: LazyLock<PathBuf> = LazyLock::new(|| {
+    std::env::var_os("EN_RUSTLINGS_DIR")
+        .unwrap_or("../rustlings/".into())
+        .into()
+});
 
 fn main() -> Result<()> {
-    let info_file = RUSTLINGS_DIR.join(INFO_FILE);
-
-    let exercises = Info::parse_file(info_file)?.exercises;
-    build(&exercises)?;
-
-    Ok(())
+    builder::build_all()
 }
